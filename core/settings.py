@@ -1,17 +1,21 @@
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 
 # Корень проекта
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Секретный ключ (для разработки пойдет такой)
-SECRET_KEY = 'django-insecure-top-secret-news-key-123'
-
-# Режим отладки (True для компа, False будет для интернета)
-DEBUG = True
-
-ALLOWED_HOSTS = ['*']
+DEBUG = os.environ.get("DEBUG", "").lower() in {"1", "true", "yes"}
+SECRET_KEY = os.environ.get("SECRET_KEY") or ("django-insecure-local-only" if DEBUG else None)
+if not SECRET_KEY:
+    raise ImproperlyConfigured("Set SECRET_KEY before running INSIDER NEWS.")
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    if host.strip()
+]
 
 # Приложения
 INSTALLED_APPS = [
